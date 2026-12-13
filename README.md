@@ -1,83 +1,59 @@
-DEVE-SE CRIAR A CONEXÃO COM O FIREBASE NO firebase.js
+# Controle de Caixa
 
-as tabelas a serem criadas são as seguintes:
+Sistema web para pequenos negócios registrarem entradas e saídas do caixa e acompanharem receitas, despesas, lucro e margem por período.
 
-users - email, password 
+![Painel](docs/painel.png)
 
-sales - date, price, product
+**Stack:** React 19 · Vite · Firebase (Realtime Database e Authentication) · Google Charts · Vitest
 
-costs - amount, date, description, type 
+## Funcionalidades
 
+- **Painel** com receitas, despesas, lucro e margem para qualquer período, e gráfico mensal por ano
+- **Lançamentos** de vendas e despesas, com data e categoria
+- **Histórico** com busca, filtro por tipo e por período, paginação e exclusão
+- Dados em tempo real: o que é lançado aparece na hora em todas as telas
+- Login com Firebase Authentication e regras do banco que exigem usuário autenticado
+- **Modo demonstração:** sem configurar o Firebase, o sistema abre com seis meses de dados de exemplo salvos no navegador
 
+| Lançamentos | Histórico |
+|---|---|
+| ![Lançamentos](docs/lancamentos.png) | ![Histórico](docs/historico.png) |
 
+## Como rodar
 
-# Getting Started with Create React App
+```bash
+npm install
+npm run dev
+```
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Sem arquivo `.env`, o sistema abre direto no modo demonstração em http://localhost:5173.
 
-## Available Scripts
+### Com Firebase
 
-In the project directory, you can run:
+1. Crie um projeto no [Firebase](https://console.firebase.google.com), ative o **Realtime Database** e o login por **e-mail e senha** em Authentication.
+2. Cadastre o usuário que vai usar o sistema em *Authentication > Users*.
+3. Copie `.env.example` para `.env` e preencha com as chaves do app web do projeto.
+4. Publique as regras de `database.rules.json` em *Realtime Database > Regras*.
 
-### `npm start`
+## Estrutura
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```
+src/
+  lib/finance.js        cálculos (período, resumo, agrupamento por mês) e formatação
+  lib/finance.test.js   testes dos cálculos
+  data/store.js         leitura e gravação (Firebase ou modo demonstração)
+  data/auth.jsx         sessão do usuário
+  pages/                Painel, Lançamentos, Histórico e Login
+  components/           barra de navegação, rota protegida e gráfico
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Os cálculos ficam em funções puras, separadas da interface, o que permite testá-los sem Firebase. Eles também leem os registros do formato antigo (data como `dd/mm/aaaa, hh:mm:ss` e valores como texto), então dados já cadastrados continuam funcionando.
 
-### `npm test`
+## Scripts
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento |
+| `npm test` | testes com Vitest |
+| `npm run lint` | ESLint |
+| `npm run build` | build de produção em `dist/` |
